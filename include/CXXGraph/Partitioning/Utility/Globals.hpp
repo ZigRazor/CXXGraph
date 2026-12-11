@@ -22,6 +22,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <iostream>
 #include <string>
 #include <thread>
@@ -49,7 +50,7 @@ class Globals {
 
     edgeCardinality = that.edgeCardinality;
     vertexCardinality = that.vertexCardinality;
-    edgeAnalyzed = that.edgeAnalyzed;
+    edgeAnalyzed.store(that.edgeAnalyzed.load());
   };
   Globals& operator=(const Globals& that) {
     numberOfPartition = that.numberOfPartition;  // number of partitions
@@ -61,7 +62,7 @@ class Globals {
 
     edgeCardinality = that.edgeCardinality;
     vertexCardinality = that.vertexCardinality;
-    edgeAnalyzed = that.edgeAnalyzed;
+    edgeAnalyzed.store(that.edgeAnalyzed.load());
     return *this;
   }
 
@@ -80,7 +81,7 @@ class Globals {
   double param3 = 0.0;
   unsigned long long edgeCardinality = 0;
   unsigned long long vertexCardinality = 0;
-  unsigned long long edgeAnalyzed = 0;
+  std::atomic<unsigned long long> edgeAnalyzed{0};
 };
 
 inline Globals::Globals(const int numberOfPartiton,
