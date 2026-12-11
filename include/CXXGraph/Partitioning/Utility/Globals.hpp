@@ -68,8 +68,8 @@ class Globals {
   const std::string print() const;
 
   // CONSTANT
-  int SLEEP_LIMIT = 16;  // In microseconds
-  int PLACES = 4;
+  static constexpr int SLEEP_LIMIT = 16;  // In microseconds
+  static constexpr int PLACES = 4;
 
   int numberOfPartition = 0;  // number of partitions
   // OPTIONAL
