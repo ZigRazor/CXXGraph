@@ -119,18 +119,20 @@ bool CoordinatedRecord<T>::hasReplicaInPartition(const int m) const {
 }
 template <typename T>
 bool CoordinatedRecord<T>::getLock() {
-  this->owns_lock = lock->try_lock();
-  return this->owns_lock;
+  bool acquired = lock->try_lock();
+  if (acquired) {
+    this->owns_lock.store(true);
+  }
+  return acquired;
 }
 
 template <typename T>
 bool CoordinatedRecord<T>::releaseLock() {
-  if (this->owns_lock) {
-    lock->unlock();
-    this->owns_lock = false;
-    return true;
+  if (!this->owns_lock.exchange(false)) {
+    return false;
   }
-  return false;
+  lock->unlock();
+  return true;
 }
 template <typename T>
 int CoordinatedRecord<T>::getReplicas() const {

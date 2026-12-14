@@ -22,6 +22,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <set>
 
 namespace CXXGraph {
@@ -29,7 +30,7 @@ namespace Partitioning {
 template <typename T>
 class Record {
  protected:
-  bool owns_lock = false;
+  std::atomic<bool> owns_lock{false};
 
  public:
   virtual ~Record() = default;
