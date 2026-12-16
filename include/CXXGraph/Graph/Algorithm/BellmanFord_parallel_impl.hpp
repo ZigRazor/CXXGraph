@@ -128,9 +128,6 @@ const BellmanFordResult Graph<T>::bellmanford_parallel(
 
   // ── Negative cycle check ──────────────────────────────────────────────────
   if (changed) {
-    Parallel::parallel_for(std::size_t{0}, E, [&](std::size_t e) {
-      // (a violation check — just need any one)
-    });
     // Serial scan is fine here (one pass only)
     for (const auto& [u, v, w] : edges) {
       if (dist[u] < INF && dist[u] + w < dist[v]) {
