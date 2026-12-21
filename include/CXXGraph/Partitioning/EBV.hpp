@@ -100,7 +100,7 @@ void EBV<T>::performStep(shared<const Edge<T>> e,
         std::this_thread::sleep_for(std::chrono::microseconds(usleep_time));
         usleep_time = (int)pow(usleep_time, 2);
 
-        if (usleep_time > GLOBALS.SLEEP_LIMIT) {
+        if (usleep_time > Globals::SLEEP_LIMIT) {
           u_record->releaseLock();
           performStep(e, state);
           return;
