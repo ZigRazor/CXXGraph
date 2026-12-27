@@ -401,6 +401,8 @@ void Graph<T>::removeNode(const std::string& nodeUserId) {
         }
         edgeIt = nextIt;
       }
+      // removeEdge keeps nodes without edges as isolated nodes
+      isolatedNodesSet.erase(nodeOpt.value());
     }
   }
 }
@@ -426,6 +428,8 @@ void Graph<T>::removeNode(const CXXGraph::id_t nodeId) {
         }
         edgeIt = nextIt;
       }
+      // removeEdge keeps nodes without edges as isolated nodes
+      isolatedNodesSet.erase(nodeOpt.value());
     }
   }
 }
