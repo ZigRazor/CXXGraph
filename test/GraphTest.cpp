@@ -1435,6 +1435,24 @@ TEST(GraphTest, removeEdge_keepsOrphanNodesIsolated) {
   ASSERT_TRUE(graph.getNode("B").has_value());
 }
 
+TEST(GraphTest, remove_node_keepsNeighborsAsIsolatedNodes) {
+  // The removed node must be gone, but a neighbor that loses its last edge
+  // stays in the graph as an isolated node.
+  CXXGraph::Node<int> node1("1", 1);
+  CXXGraph::Node<int> node2("2", 2);
+  CXXGraph::UndirectedWeightedEdge<int> edge("1", node1, node2, 1.0);
+
+  CXXGraph::Graph<int> graph;
+  graph.addEdge(&edge);
+  graph.removeNode("1");
+
+  ASSERT_EQ(graph.getEdgeSet().size(), 0);
+  ASSERT_EQ(graph.getNodeSet().size(), 1);
+  ASSERT_EQ(graph.getIsolatedNodeSet().size(), 1);
+  ASSERT_FALSE(graph.getNode("1").has_value());
+  ASSERT_TRUE(graph.getNode("2").has_value());
+}
+
 TEST(GraphTest, remove_node_removeInvalidNode) {
   /** Test to call the remove_node function on a node that was never added. In
    * this case getNode will return an optional that is nullptr*/

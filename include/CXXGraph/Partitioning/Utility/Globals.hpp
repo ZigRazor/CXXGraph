@@ -41,8 +41,6 @@ class Globals {
       const unsigned int threads = std::thread::hardware_concurrency());
   ~Globals();
   Globals(const Globals& that) {
-    SLEEP_LIMIT = that.SLEEP_LIMIT;
-    PLACES = that.PLACES;
     numberOfPartition = that.numberOfPartition;  // number of partitions
     partitionStategy = that.partitionStategy;
     threads = that.threads;
@@ -55,8 +53,6 @@ class Globals {
     edgeAnalyzed.store(that.edgeAnalyzed.load());
   };
   Globals& operator=(const Globals& that) {
-    SLEEP_LIMIT = that.SLEEP_LIMIT;
-    PLACES = that.PLACES;
     numberOfPartition = that.numberOfPartition;  // number of partitions
     partitionStategy = that.partitionStategy;
     threads = that.threads;
