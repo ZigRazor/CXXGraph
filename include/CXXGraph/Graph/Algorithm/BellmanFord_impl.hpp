@@ -63,6 +63,12 @@ const BellmanFordResult Graph<T>::bellmanford(const Node<T> &source,
     currentDist[elem] = INF_DOUBLE;
   }
 
+  // INF_DOUBLE is finite. A negative weight must not make an unreachable
+  // vertex appear reachable.
+  const auto canRelax = [](double from, double to, double weight) {
+    return from != INF_DOUBLE && from + weight < to;
+  };
+
   // marking the distance of source as 0
   dist[*source_node_it] = 0;
   // set if node distances in two consecutive
@@ -78,8 +84,12 @@ const BellmanFordResult Graph<T>::bellmanford(const Node<T> &source,
       if (edge->isWeighted().value_or(false)) {
         auto edge_weight =
             (std::dynamic_pointer_cast<const Weighted>(edge))->getWeight();
-        if (dist[elem.first] + edge_weight < dist[elem.second])
+        if (canRelax(dist[elem.first], dist[elem.second], edge_weight))
           dist[elem.second] = dist[elem.first] + edge_weight;
+        // an undirected edge can be traversed in both directions
+        if (edge->isDirected() == false &&
+            canRelax(dist[elem.second], dist[elem.first], edge_weight))
+          dist[elem.first] = dist[elem.second] + edge_weight;
       } else {
         // No Weighted Edge
         result.errorMessage = ERR_NO_WEIGHTED_EDGE;
@@ -109,7 +119,9 @@ const BellmanFordResult Graph<T>::bellmanford(const Node<T> &source,
       auto elem = edge->getNodePair();
       auto edge_weight =
           (std::dynamic_pointer_cast<const Weighted>(edge))->getWeight();
-      if (dist[elem.first] + edge_weight < dist[elem.second]) {
+      if (canRelax(dist[elem.first], dist[elem.second], edge_weight) ||
+          (edge->isDirected() == false &&
+           canRelax(dist[elem.second], dist[elem.first], edge_weight))) {
         result.success = true;
         result.negativeCycle = true;
         result.errorMessage = "";

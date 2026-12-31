@@ -151,3 +151,70 @@ TEST(BellmanFordTest, test_5) {
   ASSERT_EQ(res.errorMessage, CXXGraph::ERR_TARGET_NODE_NOT_REACHABLE);
   ASSERT_EQ(res.result, -1);
 }
+
+// An undirected edge must be usable in both directions, whichever of its nodes
+// comes first in the edge
+TEST(BellmanFordTest, test_6) {
+  CXXGraph::Node<int> node1("1", 1);
+  CXXGraph::Node<int> node2("2", 2);
+  CXXGraph::Node<int> node3("3", 3);
+  CXXGraph::T_EdgeSet<int> edgeSet;
+  edgeSet.insert(
+      make_shared<CXXGraph::UndirectedWeightedEdge<int>>("1", node2, node1, 1));
+  edgeSet.insert(
+      make_shared<CXXGraph::UndirectedWeightedEdge<int>>("2", node3, node2, 2));
+  edgeSet.insert(make_shared<CXXGraph::UndirectedWeightedEdge<int>>("3", node1,
+                                                                    node3, 10));
+  CXXGraph::Graph<int> graph(edgeSet);
+
+  CXXGraph::BellmanFordResult res = graph.bellmanford(node1, node3);
+  ASSERT_TRUE(res.success);
+  ASSERT_FALSE(res.negativeCycle);
+  ASSERT_EQ(res.errorMessage, "");
+  ASSERT_EQ(res.result, 3);
+
+  res = graph.bellmanford(node3, node1);
+  ASSERT_TRUE(res.success);
+  ASSERT_FALSE(res.negativeCycle);
+  ASSERT_EQ(res.errorMessage, "");
+  ASSERT_EQ(res.result, 3);
+}
+
+// Going back and forth over an undirected edge with a negative weight is a
+// negative cycle
+TEST(BellmanFordTest, test_7) {
+  CXXGraph::Node<int> node1("1", 1);
+  CXXGraph::Node<int> node2("2", 2);
+  CXXGraph::Node<int> node3("3", 3);
+  CXXGraph::T_EdgeSet<int> edgeSet;
+  edgeSet.insert(make_shared<CXXGraph::UndirectedWeightedEdge<int>>("1", node1,
+                                                                    node2, -1));
+  edgeSet.insert(
+      make_shared<CXXGraph::DirectedWeightedEdge<int>>("2", node2, node3, 5));
+  CXXGraph::Graph<int> graph(edgeSet);
+  CXXGraph::BellmanFordResult res = graph.bellmanford(node1, node3);
+  ASSERT_TRUE(res.success);
+  ASSERT_TRUE(res.negativeCycle);
+  ASSERT_EQ(res.errorMessage, "");
+  ASSERT_EQ(res.result, CXXGraph::INF_DOUBLE);
+}
+
+TEST(BellmanFordTest, ignoresUnreachableNegativeEdge) {
+  CXXGraph::Node<int> a("a", 1);
+  CXXGraph::Node<int> b("b", 2);
+  CXXGraph::Node<int> c("c", 3);
+  CXXGraph::Node<int> d("d", 4);
+  CXXGraph::T_EdgeSet<int> edges;
+  edges.insert(make_shared<CXXGraph::DirectedWeightedEdge<int>>("1", a, b, 5));
+  // Large enough that adding this weight to INF_DOUBLE changes its value.
+  edges.insert(
+      make_shared<CXXGraph::UndirectedWeightedEdge<int>>("2", c, d, -1e300));
+  CXXGraph::Graph<int> graph(edges);
+
+  auto result = graph.bellmanford(a, b);
+  ASSERT_TRUE(result.success);
+  ASSERT_FALSE(result.negativeCycle);
+  ASSERT_EQ(result.result, 5);
+  ASSERT_EQ(graph.bellmanford(a, d).errorMessage,
+            CXXGraph::ERR_TARGET_NODE_NOT_REACHABLE);
+}
