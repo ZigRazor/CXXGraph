@@ -200,7 +200,10 @@ TEST(BellmanFordTest, test_7) {
 }
 
 TEST(BellmanFordTest, ignoresUnreachableNegativeEdge) {
-  CXXGraph::Node<int> a("a", 1), b("b", 2), c("c", 3), d("d", 4);
+  CXXGraph::Node<int> a("a", 1);
+  CXXGraph::Node<int> b("b", 2);
+  CXXGraph::Node<int> c("c", 3);
+  CXXGraph::Node<int> d("d", 4);
   CXXGraph::T_EdgeSet<int> edges;
   edges.insert(make_shared<CXXGraph::DirectedWeightedEdge<int>>("1", a, b, 5));
   // Large enough that adding this weight to INF_DOUBLE changes its value.
